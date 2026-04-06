@@ -1,0 +1,114 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Empleados {
+  ID_Empleados  BigInt  @id @default(autoincrement())
+  ID_Contacto_E BigInt
+  ID_Salario    BigInt
+  P_Nombre      String  @db.VarChar(25)
+  P_Apellido    String  @db.VarChar(25)
+  Residencia    String? @db.VarChar(100)
+  Sexo          String?
+  Edad          Int?
+  Curp          String? @db.VarChar(18)
+  RFC           String? @db.VarChar(13)
+}
+
+model Contacto_Clientes {
+  ID_ContactoC   BigInt   @default(autoincrement())
+  Fecha_Registro DateTime @db.Date
+  Mail           String   @db.VarChar(50)
+  Tel            BigInt
+  Contacto_E     BigInt
+  Nom_Con_E      String   @db.VarChar(50)
+
+  @@id([ID_ContactoC, Mail, Tel, Fecha_Registro, Contacto_E, Nom_Con_E])
+  @@map(" Contacto_Clientes")
+}
+
+model Campa_as {
+  ID_Campa_a          BigInt    @id @default(autoincrement()) @map("ID_Campaña")
+  ID_Cliente          BigInt
+  Fecha_Inicio        DateTime  @db.Timestamp(6)
+  Fecha_Fin           DateTime? @db.Timestamp(6)
+  Presupuesto_Inicial Decimal?  @db.Decimal(12, 2)
+  Costo               Decimal?  @db.Decimal(12, 2)
+  Solicitudes         String?
+
+  @@map("Campañas")
+}
+
+model Clientes {
+  ID_Clientes    BigInt  @id @default(autoincrement())
+  ID_Contactos_C BigInt
+  P_Nombre       String  @db.VarChar(25)
+  P_Apellido     String  @db.VarChar(25)
+  Mail           String? @db.VarChar(50)
+  Contacto_E     BigInt?
+  Edad           Int?
+  Servicio       String? @db.VarChar(50)
+}
+
+model Cobro {
+  ID_Folio    BigInt   @id @default(autoincrement())
+  Nom_Cliente String?  @db.VarChar(50)
+  Fecha_C     DateTime @db.Time(6)
+  Cantidad    Decimal  @db.Decimal(12, 2)
+}
+
+model Contacto_Empleados {
+  ID_Contacto_E BigInt   @id @default(autoincrement())
+  ID_Empleados  BigInt
+  Fecha_Regist  DateTime @db.Date
+  Mail          String?  @db.VarChar(50)
+  Tel           BigInt?
+  Contacto_E    BigInt?
+  Nom_Con_E     String?  @db.VarChar(50)
+}
+
+model Entregables {
+  ID_Entregable BigInt    @id @default(autoincrement())
+  ID_Campa_a    BigInt    @map("ID_Campaña")
+  ID_Empleados  BigInt
+  Fecha_L       DateTime? @db.Date
+  Estado        String    @default("Pendiente") @db.VarChar(20)
+  Prioridad     String    @default("Media") @db.VarChar(20)
+  Descripcion   String?
+}
+
+model Facturas {
+  ID_Folio      BigInt    @id @default(autoincrement())
+  Fecha_Emision DateTime  @db.Timestamp(6)
+  Fecha_Entrega DateTime? @db.Timestamp(6)
+  Monto         Decimal   @db.Decimal(12, 2)
+  Razon_Social  String?   @db.VarChar(255)
+  RFC           String?   @db.VarChar(13)
+  CFDI          Bytes?
+  Giro_Fisc     String?   @db.VarChar(100)
+  Tipo_Tramite  String?
+  Observaciones String?
+  XML           Bytes?
+  PDF           Bytes?
+}
+
+model Salarios {
+  ID_Salario   BigInt  @id @default(autoincrement())
+  ID_Empleados BigInt
+  Area         String  @db.VarChar(50)
+  Puesto       String  @db.VarChar(25)
+  Salario      Decimal @db.Decimal(12, 2)
+}
+
+model Usuarios {
+  id         Int      @id @default(autoincrement())
+  nombre     String   @db.VarChar(50)
+  email      String   @unique @db.VarChar(50)
+  password   String
+  createdAt  DateTime @default(now())
+}
